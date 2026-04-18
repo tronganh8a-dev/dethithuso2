@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>建設業 実力テスト — 30問</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1a3a6b;
+    --blue: #2d6a9f;
+    --light-blue: #e8f0fb;
+    --accent: #f0a500;
+    --green: #1e8a4a;
+    --red: #c0392b;
+    --green-bg: #eafaf1;
+    --red-bg: #fdecea;
+    --white: #ffffff;
+    --gray: #6b7c93;
+    --border: #d0daea;
+    --shadow: 0 4px 20px rgba(26,58,107,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--light-blue);
+    color: #1a2a3a;
+    min-height: 100vh;
+  }
+
+  /* ====== HEADER ====== */
+  header {
+    background: linear-gradient(135deg, #1a3a6b 0%, #2d6a9f 60%, #1a5276 100%);
+    color: white;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 24px rgba(26,58,107,0.30);
+  }
+  .header-top {
+    padding: 14px 20px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+  }
+  .exam-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .exam-subtitle {
+    font-size: 0.78rem;
+    opacity: 0.8;
+    margin-top: 2px;
+  }
+  .header-stats {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 10px 20px 12px;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255,255,255,0.13);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .stat-pill .icon { font-size: 1rem; }
+  #timer-display { font-weight: 700; font-size: 1rem; }
+  #timer-display.warning { color: #ffd54f; }
+  #timer-display.danger { color: #ff6b6b; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+  .progress-bar-wrap {
+    height: 4px;
+    background: rgba(255,255,255,0.15);
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f0a500, #ffd54f);
+    transition: width 0.4s ease;
+    border-radius: 2px;
+  }
+
+  /* ====== MAIN ====== */
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+  }
+
+  /* ====== QUESTION CARD ====== */
+  .question-card {
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+    transition: border-color 0.3s;
+  }
+  .question-card.answered { border-color: #a3c4f0; }
+  .question-card.correct { border-color: var(--green); }
+  .question-card.wrong { border-color: var(--red); }
+
+  .question-header {
+    background: linear-gradient(90deg, #1a3a6b 0%, #2d6a9f 100%);
+    color: white;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .q-number {
+    background: var(--accent);
+    color: #1a2a3a;
+    font-weight: 900;
+    border-radius: 8px;
+    padding: 2px 11px;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+  }
+  .q-status-icon { font-size: 1.1rem; margin-left: auto; }
+
+  .question-body { padding: 18px 18px 14px; }
+  .question-text {
+    font-size: 0.97rem;
+    line-height: 1.75;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  .question-sub {
+    font-size: 0.82rem;
+    color: var(--gray);
+    margin-bottom: 14px;
+    line-height: 1.6;
+  }
+  .question-image {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+  }
+  .image-placeholder {
+    background: #f0f4fa;
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+    color: var(--gray);
+    margin-bottom: 14px;
+    font-size: 0.85rem;
+  }
+
+  /* ====== OPTIONS ====== */
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 15px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: #f7faff;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: left;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.91rem;
+    line-height: 1.55;
+    color: #1a2a3a;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--blue);
+    background: #eaf2fb;
+    transform: translateX(3px);
+  }
+  .option-btn.selected {
+    border-color: var(--blue);
+    background: #ddeeff;
+    font-weight: 700;
+  }
+  .option-btn.correct-ans {
+    border-color: var(--green) !important;
+    background: var(--green-bg) !important;
+    color: #1e5c34;
+    font-weight: 700;
+  }
+  .option-btn.wrong-ans {
+    border-color: var(--red) !important;
+    background: var(--red-bg) !important;
+    color: #8b2323;
+    font-weight: 700;
+  }
+  .option-btn:disabled { cursor: default; }
+  .option-letter {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+  }
+  .option-btn.correct-ans .option-letter { background: var(--green); }
+  .option-btn.wrong-ans .option-letter { background: var(--red); }
+
+  /* ====== EXPLANATION ====== */
+  .explanation {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #f0f7ff;
+    border-left: 4px solid var(--blue);
+    font-size: 0.87rem;
+    line-height: 1.75;
+  }
+  .explanation.show { display: block; animation: slideIn 0.3s ease; }
+  @keyframes slideIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+  .explanation-label {
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .explanation-correct { color: var(--green); font-weight:700; }
+  .explanation-wrong { color: var(--red); font-weight:700; }
+
+  /* ====== SUBMIT AREA ====== */
+  .submit-area {
+    text-align: center;
+    margin: 28px 0 10px;
+  }
+  .btn-submit {
+    background: linear-gradient(135deg, #1a3a6b, #2d6a9f);
+    color: white;
+    border: none;
+    padding: 16px 48px;
+    border-radius: 50px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(26,58,107,0.3);
+    transition: all 0.2s;
+    letter-spacing: 0.04em;
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(26,58,107,0.4); }
+  .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-retry {
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+    color: white;
+    border: none;
+    padding: 14px 40px;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(192,57,43,0.3);
+    transition: all 0.2s;
+    margin-top: 16px;
+  }
+  .btn-retry:hover { transform: translateY(-2px); }
+
+  /* ====== RESULT PANEL ====== */
+  .result-panel {
+    display: none;
+    background: white;
+    border-radius: 20px;
+    padding: 30px 24px;
+    margin-top: 24px;
+    text-align: center;
+    box-shadow: 0 8px 40px rgba(26,58,107,0.15);
+    border: 2px solid var(--navy);
+  }
+  .result-panel.show { display: block; animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  .result-score {
+    font-size: 3.2rem;
+    font-weight: 900;
+    color: var(--navy);
+    line-height: 1;
+  }
+  .result-score span { font-size: 1.4rem; color: var(--gray); font-weight: 500; }
+  .result-percent {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 6px 0 4px;
+  }
+  .result-comment {
+    font-size: 1rem;
+    color: var(--gray);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .result-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.9rem;
+  }
+  .result-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .result-table td:last-child { text-align: right; font-weight: 700; }
+  .result-table tr:last-child td { border-bottom: none; }
+
+  /* ====== RESPONSIVE ====== */
+  @media (max-width: 600px) {
+    .header-stats { gap: 10px; }
+    .stat-pill { padding: 4px 10px; font-size: 0.8rem; }
+    main { padding: 14px 10px 36px; }
+    .question-body { padding: 14px 12px 12px; }
+    .option-btn { padding: 10px 11px; font-size: 0.87rem; }
+    .result-score { font-size: 2.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="exam-title">🏗️ 建設業 実力テスト（けんせつぎょう じつりょくてすと）</div>
+    <div class="exam-subtitle">Bài thi thực lực ngành Xây dựng — 30 câu hỏi</div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill"><span class="icon">📝</span> <span id="answered-count">0</span>/30</div>
+    <div class="stat-pill"><span class="icon">⭐</span> Điểm: <span id="live-score">—</span></div>
+    <div class="stat-pill"><span class="icon">⏱️</span> <span id="timer-display">45:00</span></div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+  </div>
+</header>
+
+<main id="exam-main">
+  <!-- Questions injected by JS -->
+  <div class="submit-area">
+    <button class="btn-submit" id="submit-btn" onclick="gradeExam()">📊 採点する（さいてんする）— Chấm điểm</button>
+  </div>
+  <div class="result-panel" id="result-panel">
+    <div style="font-size:2.5rem;margin-bottom:8px" id="result-emoji">🎉</div>
+    <div class="result-score"><span id="result-correct">0</span><span>/30</span></div>
+    <div class="result-percent" id="result-percent"></div>
+    <div class="result-comment" id="result-comment"></div>
+    <table class="result-table">
+      <tr><td>✅ Đúng (正解)</td><td id="r-correct">0</td></tr>
+      <tr><td>❌ Sai (不正解)</td><td id="r-wrong">0</td></tr>
+      <tr><td>⬜ Chưa làm</td><td id="r-skip">0</td></tr>
+      <tr><td>📊 Tỷ lệ đúng</td><td id="r-rate">0%</td></tr>
+    </table>
+    <button class="btn-retry" onclick="resetExam()">🔄 もう一度（もういちど）— Làm lại</button>
+  </div>
+</main>
+
+<script>
+const QUESTIONS = [
+  {
+    id: 1,
+    text: '建築物の構造について、鉄骨鉄筋コンクリート造の説明として正しいものはどれですか。',
+    ruby: 'けんちくぶつのこうぞうについて、てっこつてっきんコンクリートぞうのせつめいとしてただしいものはどれですか',
+    vi: 'Về kết cấu công trình xây dựng, mô tả nào sau đây là ĐÚNG về kết cấu bê tông cốt thép có khung thép (鉄骨鉄筋コンクリート造)?',
+    options: [
+      '柱（はしら）や梁（はり）に木材（もくざい）を使用（しよう）した構造（こうぞう）',
+      '鉄骨（てっこつ）の周（まわ）りに鉄筋（てっきん）を組（く）んでコンクリートを打（う）ち込（こ）む構造（こうぞう）',
+      '鉄筋（てっきん）を組（く）んだ型枠（かたわく）にコンクリートだけを流（なが）し込（こ）む構造（こうぞう）'
+    ],
+    answer: 1,
+    explanation: 'SRC造（鉄骨鉄筋コンクリート造）là kết cấu dùng 3 loại vật liệu kết hợp:\n① Lõi giữa → 鉄骨（てっこつ）— khung thép hình H/I lớn\n② Bao quanh → 鉄筋（てっきん）— thanh thép tròn nhỏ\n③ Bên ngoài → コンクリート — đổ bê tông bao phủ\nVì dùng cả 3 lớp nên đây là kết cấu mạnh nhất → dùng cho tòa nhà siêu cao tầng.'
+  },
+  {
+    id: 2,
+    text: '下（した）の写真（しゃしん）は何（なに）の作業（さぎょう）ですか。',
+    ruby: 'したのしゃしんはなにのさぎょうですか',
+    vi: 'Ảnh dưới đây mô tả công việc gì?',
+    image: 'https://i.imgur.com/B4a1Bsj.jpg',
+    options: [
+      '左官作業（さかんさぎょう）',
+      '鉄骨とび作業（てっこつとびさぎょう）',
+      '塗装作業（とそうさぎょう）'
+    ],
+    answer: 1,
+    explanation: '写真では、作業員（さぎょういん）が高所（こうしょ）で鉄骨部材（てっこつぶざい）の骨組み（ほねぐみ）を組み上げる（くみあげる）作業をしています。これを「鉄骨とび」といい、クレーンで吊り上げた（つりあげた）鉄骨部材をボルトで締め付ける（しめつける）作業です。\n→ Trong ảnh, công nhân đang làm việc trên cao, lắp ráp khung thép của tòa nhà cao tầng. Đây là công việc 鉄骨とび — dùng cần cẩu nâng các cấu kiện thép lên rồi bắt bu lông cố định. Cần đeo 安全帯（あんぜんたい）— dây an toàn khi làm ở độ cao.'
+  },
+  {
+    id: 3,
+    text: '建築物の構造について、一般住宅（いっぱんじゅうたく）で最も多く使われている構造はどれですか。',
+    ruby: 'けんちくぶつのこうぞうについて、いっぱんじゅうたくでもっともおおくつかわれているこうぞうはどれですか',
+    vi: 'Về kết cấu công trình, kết cấu nào được dùng nhiều nhất trong nhà ở thông thường?',
+    options: [
+      '鉄筋コンクリート造（てっきんコンクリートぞう）',
+      '木造（もくぞう）',
+      '鉄骨鉄筋コンクリート造（てっこつてっきんコンクリートぞう）'
+    ],
+    answer: 1,
+    explanation: '木造（もくぞう）は軽くて施工しやすく費用が安いため、一般住宅で最も多く使われています。RC造はマンション・学校、SRC造は超高層ビル向きです。木造は「W造」とも呼ばれます。\n→ Nhà gỗ (W造) nhẹ, dễ thi công, chi phí thấp → phổ biến nhất trong nhà ở thông thường. RC造 dùng cho chung cư/trường học. SRC造 dùng cho nhà siêu cao tầng. Mỗi loại có ứng dụng riêng biệt!'
+  },
+  {
+    id: 4,
+    text: '労働基準法において、毎週少なくとも何回の休日を与えなければならないか。',
+    ruby: 'ろうどうきじゅんほうにおいて、まいしゅうすくなくともなんかいのきゅうじつをあたえなければならないか',
+    vi: 'Theo Luật Tiêu chuẩn lao động, mỗi tuần phải cho người lao động nghỉ ít nhất bao nhiêu ngày?',
+    options: [
+      '１回（いっかい）',
+      '２回（にかい）',
+      '３回（さんかい）'
+    ],
+    answer: 0,
+    explanation: '労働基準法第35条により、使用者は労働者に毎週少なくとも１回の休日（法定休日）を与えなければならない。\n→ Điều 35 Luật Tiêu chuẩn lao động quy định người sử dụng lao động phải cho nghỉ ít nhất 1 ngày mỗi tuần (gọi là 法定休日 — ngày nghỉ theo luật định).\n🔑 Ghi nhớ: 毎週１回 = 1 lần/tuần!'
+  },
+  {
+    id: 5,
+    text: '雇用保険の基本手当は、離職前６か月の賃金日額の何パーセント相当が支払われるか。',
+    ruby: 'こようほけんのきほんてあては、りしょくまえ６かげつのちんぎんにちがくのなんぱーせんとそうとうがしはらわれるか',
+    vi: 'Trợ cấp cơ bản của bảo hiểm việc làm tương đương bao nhiêu phần trăm mức lương ngày trong 6 tháng trước khi nghỉ việc?',
+    options: [
+      '10〜30％',
+      '45〜80％',
+      '90〜100％'
+    ],
+    answer: 1,
+    explanation: '雇用保険の基本手当は、離職前６か月の賃金日額の45〜80％相当。支給日数は年齢・被保険者期間・離職理由によって90〜360日の間で決まる。特定技能外国人も日本人と同様に受給可能。\n→ Trợ cấp cơ bản = 45~80% lương ngày của 6 tháng trước khi nghỉ. Số ngày nhận từ 90~360 ngày tùy tuổi, thâm niên và lý do nghỉ.\n🔑 Mẹo: "45 đến 80" — nhớ hai đầu mút: 45% (thấp nhất) và 80% (cao nhất).'
+  },
+  {
+    id: 6,
+    text: '施工体制において、建設工事を建設業者に注文する組織や企業・個人を何というか。',
+    ruby: 'せこうたいせいにおいて、けんせつこうじをけんせつぎょうしゃにちゅうもんするそしきやきぎょう・こじんをなんというか',
+    vi: 'Trong hệ thống thi công, tổ chức, doanh nghiệp hoặc cá nhân đặt hàng công trình xây dựng cho nhà thầu gọi là gì?',
+    options: [
+      '監理者（かんりしゃ）',
+      '発注者（はっちゅうしゃ）',
+      '現場監督（げんばかんとく）'
+    ],
+    answer: 1,
+    explanation: '「発注者」とは建設工事を建設業者に注文する立場の組織・企業・個人のことです。\n→ 「発注者」= chủ đầu tư — người đặt hàng công trình.\n📌 Phân biệt 3 vai trò:\n• 発注者 → đặt hàng công trình\n• 監理者 → kiểm tra bản vẽ có được thực hiện đúng không\n• 現場監督 → chỉ huy tại công trường'
+  },
+  {
+    id: 7,
+    text: '上下水道工事の説明として正しいものはどれですか。',
+    ruby: 'じょうげすいどうこうじのせつめいとしてただしいものはどれですか',
+    vi: 'Mô tả nào sau đây là ĐÚNG về công trình cấp thoát nước?',
+    options: [
+      '電気（でんき）を家庭（かてい）や建物（たてもの）に供給（きょうきゅう）するための工事（こうじ）',
+      'きれいな水（みず）を家庭（かてい）に届け（とどけ）、使用後（しようご）の汚水（おすい）を処理場（しょりじょう）へ送（おく）る工事（こうじ）',
+      'ガスを家庭（かてい）や工場（こうじょう）に供給（きょうきゅう）するための工事（こうじ）'
+    ],
+    answer: 1,
+    explanation: '上下水道工事は「上水道（じょうすいどう）」と「下水道（げすいどう）」の2つで構成されます。\n→ Công trình cấp thoát nước gồm 2 phần:\n• 上水道 = lấy nước từ sông → lọc sạch ở 浄水場 → đưa đến nhà dân\n• 下水道 = thu nước thải từ nhà dân → xử lý ở 下水処理場 → xả ra sông/biển\n💡 Dễ nhớ: 上（うえ）= nước sạch đi lên nhà / 下（した）= nước bẩn đi xuống xử lý!'
+  },
+  {
+    id: 8,
+    text: '賃金支払いの５原則に含まれないものはどれか。',
+    ruby: 'ちんぎんしはらいのごげんそくにふくまれないものはどれか',
+    vi: 'Điều nào dưới đây KHÔNG thuộc 5 nguyên tắc trả lương?',
+    options: [
+      '全額払い（ぜんがくばらい）',
+      '現物支給（げんぶつしきゅう）',
+      '毎月１回以上（まいつきいっかいいじょう）'
+    ],
+    answer: 1,
+    explanation: '賃金支払いの５原則は①通貨で②直接本人に③全額を④毎月１回以上⑤一定の期日に支払うこと。「現物支給」（物品や商品で払うこと）は原則として禁止されており、５原則には含まれない。\n→ 5 nguyên tắc: ①tiền mặt ②trực tiếp ③toàn bộ ④≥1 lần/tháng ⑤ngày cố định.\n"Trả bằng hiện vật" (現物支給) là bị cấm, KHÔNG thuộc 5 nguyên tắc!'
+  },
+  {
+    id: 9,
+    text: '目上の人に対して使わないほうがよい言葉はどれか。',
+    ruby: 'めうえのひとにたいしてつかわないほうがよいことばはどれか',
+    vi: 'Từ nào không nên dùng với người cấp trên?',
+    options: [
+      'ご苦労さま（ごくろうさま）',
+      'おつかれさまです（おつかれさまです）',
+      'ありがとうございます（ありがとうございます）'
+    ],
+    answer: 0,
+    explanation: '「ご苦労さま」は本来使えるが、多くの日本人は目上に使うと失礼と感じるため避けるべき。②③は問題ない。\n→ ご苦労さま = tránh dùng với cấp trên (rất hay ra thi dạng bẫy).\n💡 Dùng 「おつかれさまです」với cấp trên là an toàn nhất!'
+  },
+  {
+    id: 10,
+    text: 'トンネルの種類として正しくないものはどれか。',
+    ruby: 'とんねるのしゅるいとしてただしくないものはどれか',
+    vi: 'Loại nào KHÔNG phải là loại đường hầm?',
+    options: [
+      '山岳トンネル（さんがくとんねる）',
+      'シールドトンネル（しーるどとんねる）',
+      '鉄骨トンネル（てっこつとんねる）'
+    ],
+    answer: 2,
+    explanation: 'トンネルは「山岳・開削・シールド・推進」の4種類です。「鉄骨トンネル」という種類は存在しません。\n→ 4 loại đường hầm phải thuộc lòng:\n① 山岳（さんがく）— đường hầm núi\n② 開削（かいさく）— đào hở\n③ シールド — khiên đào\n④ 推進（すいしん）— đẩy ống\n🔑 鉄骨トンネル = KHÔNG tồn tại!'
+  },
+  {
+    id: 11,
+    text: '写真は何を行っているところか。',
+    ruby: 'しゃしんはなにをおこなっているところか',
+    vi: 'Hình ảnh đang thể hiện hoạt động gì?',
+    image: 'https://i.imgur.com/nEVloug.png',
+    options: [
+      '塗装作業。（とそうさぎょう）',
+      '圧縮空気で清掃している（あっしゅくくうきでせいそうしている）',
+      '溶接作業（ようせつさぎょう）'
+    ],
+    answer: 1,
+    explanation: '写真ではエアコンプレッサを使って、圧縮空気でほこりや汚れを吹き飛ばしている様子が見える。①塗装や③溶接ではない。\n→ Hình cho thấy dùng máy nén khí (エアコンプレッサ) để thổi bụi → không phải sơn hay hàn.\n💡 Lưu ý: câu 2 và câu 11 dùng cùng ảnh nhưng hỏi khác nhau!'
+  },
+  {
+    id: 12,
+    text: '「基準墨」とは何を表すものか。',
+    ruby: '「きじゅんずみ」とはなにをあらわすものか',
+    vi: '"Mốc chuẩn (基準墨)" là gì?',
+    options: [
+      '建物の基準となる水平・垂直の線（たてもののきじゅんとなるすいへい・すいちょくのせん）',
+      '材料の種類（ざいりょうのしゅるい）',
+      '作業員の位置（さぎょういんのいち）'
+    ],
+    answer: 0,
+    explanation: '基準墨は、建物を建てるときの基準となる水平・垂直の直線であり、柱や壁の位置を決めるために使われる。\n→ 基準墨 = đường chuẩn ngang/dọc để xác định vị trí công trình (cột, tường...).\n💡 墨（ずみ）= mực → dùng dây mực (墨つぼ) để kẻ đường chuẩn!'
+  },
+  {
+    id: 13,
+    text: '写真にある旗は何と呼ばれるか。',
+    ruby: 'しゃしんにあるはたはなんとよばれるか',
+    vi: 'Lá cờ trong hình gọi là gì?',
+    image: 'https://i.imgur.com/mnubxWc.jpg',
+    options: [
+      '安全旗（あんぜんき）',
+      '合図旗（あいずばた）',
+      '工事旗（こうじばた）'
+    ],
+    answer: 0,
+    explanation: '写真の緑の旗は、安全週間などで使われる「安全旗」である。②は誘導用の旗で意味が違う。③「工事旗」は正式名称として存在しない。\n→ Cờ màu xanh lá = 安全旗 (cờ an toàn) — dùng trong tuần lễ an toàn lao động.\n💡 安全旗 = xanh lá (màu của an toàn). Khác với 合図旗 = cờ hiệu dùng để chỉ đạo.'
+  },
+  {
+    id: 14,
+    text: '労働基準法の目的として最も適切なものはどれか。',
+    ruby: 'ろうどうきじゅんほうのもくてきとしてもっともてきせつなものはどれか',
+    vi: 'Mục đích đúng nhất của Luật tiêu chuẩn lao động là gì?',
+    options: [
+      '会社の利益を守ること（かいしゃのりえきをまもること）',
+      '労働者を保護すること（ろうどうしゃをほごすること）',
+      '契約を自由にすること（けいやくをじゆうにすること）'
+    ],
+    answer: 1,
+    explanation: '労働基準法は、労働者が使用者より弱い立場にあるため、最低限の労働条件を定めて労働者を保護することを目的としている。\n→ Luật này sinh ra để bảo vệ người lao động yếu thế, không phải để bảo vệ công ty.\n🔑 Mẹo: thấy "目的" → chọn 保護（労働者を保護する）!'
+  },
+  {
+    id: 15,
+    text: '橋梁工事の「下部工」の役割はどれか。',
+    ruby: 'きょうりょうこうじの「かぶこう」のやくわりはどれか',
+    vi: 'Vai trò của phần "kết cấu dưới" trong thi công cầu là gì?',
+    options: [
+      '橋のデザインを決めること（はしのでざいんをきめること）',
+      '橋を支える基礎を作ること（はしをささえるきそをつくること）',
+      '道路を舗装すること（どうろをほそうすること）'
+    ],
+    answer: 1,
+    explanation: '下部工は橋を支える基礎部分の工事であり、上部工は橋本体の構造を作る工程である。\n→ 下部工 = thi công phần dưới cầu (móng, trụ cầu)\n• 上部工（じょうぶこう）= phần trên (dầm, sàn cầu)\n⚠️ Bẫy: dễ nhầm 下部工 với 上部工!'
+  },
+  {
+    id: 16,
+    text: '道路工事の内容として誤っているものはどれか。',
+    ruby: 'どうろこうじのないようとしてあやまっているものはどれか',
+    vi: 'Cái nào KHÔNG phải nội dung công trình đường?',
+    options: [
+      '白線を引く（はくせんをひく）',
+      '信号を設置する（しんごうをせっちする）',
+      'ダムを建設する（だむをけんせつする）'
+    ],
+    answer: 2,
+    explanation: '道路工事には標識・信号・白線などが含まれるが、ダムは別の工事（河川工事・土木工事）である。\n→ Công trình đường bao gồm: vạch kẻ + biển báo + đèn tín hiệu...\n🔑 Đập (ダム) là công trình sông ngòi (河川工事), KHÔNG phải đường!'
+  },
+  {
+    id: 17,
+    text: '「労災かくし」とはどのような行為か。',
+    ruby: '「ろうさいかくし」とはどのようなこういか',
+    vi: '「労災かくし」là hành vi như thế nào?',
+    options: [
+      '労働災害が起きないように予防する行為（ろうどうさいがいがおきないようによぼうするこうい）',
+      '労働災害が発生しても労働基準監督署に報告しない行為（ろうどうさいがいがはっせいしてもろうどうきじゅんかんとくしょにほうこくしないこうい）',
+      '労働災害の原因を調査する行為（ろうどうさいがいのげんいんをちょうさするこうい）'
+    ],
+    answer: 1,
+    explanation: '「労災かくし」とは、業務災害が発生したにもかかわらず、使用者が労働基準監督署に「労働者死傷病報告」を提出しない、または虚偽の内容を提出する行為。労働安全衛生法違反であり犯罪にあたる。\n→ "Lao sai kakushi" = che giấu tai nạn lao động — không báo cáo lên 労働基準監督署. Đây là hành vi phạm tội!\n🔑 かくし = 隠し = che giấu. Nếu bị ép che giấu → hãy từ chối và báo cáo!'
+  },
+  {
+    id: 18,
+    text: '労働安全衛生法において、50人以上の事業場で毎年１回義務付けられているものはどれか。',
+    ruby: 'ろうどうあんぜんえいせいほうにおいて、50にんいじょうのじぎょうじょうでまいとし1かいぎむづけられているものはどれか',
+    vi: 'Theo Luật An toàn vệ sinh lao động, điều gì bắt buộc thực hiện mỗi năm 1 lần tại nơi làm việc có từ 50 người trở lên?',
+    options: [
+      '定期健康診断（ていきけんこうしんだん）',
+      'ストレスチェック（すとれすちぇっく）',
+      '技能講習（ぎのうこうしゅう）'
+    ],
+    answer: 1,
+    explanation: 'ストレスチェックは50人以上の事業場で毎年１回、医師・保健師等による実施が義務。定期健康診断は全事業場で義務（50人未満も含む）。技能講習は資格取得のためのもの。\n→ Kiểm tra căng thẳng (ストレスチェック) bắt buộc ở nơi ≥50 người, mỗi năm 1 lần.\n🔑 Khám sức khỏe (定期健康診断) thì bắt buộc với TẤT CẢ doanh nghiệp.\n💡 Mẹo: 50人以上 → ストレスチェック — con số 50 là từ khóa!'
+  },
+  {
+    id: 19,
+    text: '以下の文章の（　）に入る言葉を選びなさい。\nパワー・ハラスメントとは、職場内での（　）を利用して、業務の適正な範囲を超えて、精神・肉体に苦痛を与える行為である。',
+    ruby: 'ぱわーはらすめんととは、しょくばないでの（　）をりようして、ぎょうむのてきせいなはんいをこえて、せいしん・にくたいにくつうをあたえるこういである',
+    vi: 'Chọn từ điền vào chỗ trống: Quấy rối bằng quyền lực là hành vi lợi dụng (　) tại nơi làm việc, vượt quá phạm vi công việc để gây khổ sở về tinh thần hoặc thể xác.',
+    options: [
+      '友好関係（ゆうこうかんけい）',
+      '優位性（ゆういせい）',
+      '労働時間（ろうどうじかん）'
+    ],
+    answer: 1,
+    explanation: 'パワーハラスメント（パワハラ）の定義は「職場内での優位性を利用して、業務の適正な範囲を超えて、精神・肉体に苦痛を与えること」。労働施策総合推進法（パワハラ防止法）で防止措置が義務付けられている。\n→ Định nghĩa パワハラ: lợi dụng ưu thế (優位性) để gây khổ sở.\n🔑 Ghi nhớ: パワハラ = Power（権力） → 優位性（ưu thế/quyền lực）'
+  },
+  {
+    id: 20,
+    text: '下の写真の機械の名前はどれですか。',
+    ruby: 'したのしゃしんのきかいのなまえはどれですか',
+    vi: 'Tên của máy trong hình là gì?',
+    image: 'https://i.imgur.com/7lgGiwa.png',
+    options: [
+      'ブルドーザ（ぶるどーざ）',
+      '油圧ショベル（ゆあつショベル）',
+      'ローラー（ろーらー）',
+      'タワークレーン（たわーくれーん）'
+    ],
+    answer: 1,
+    explanation: '写真の機械は、アームの先にバケットが付いており、土を掘ったり運んだりするために使われる「油圧ショベル」である。\n→ 📌 Nhận biết:\n• Có cánh tay dài (アーム) + đầu có gầu xúc (バケット) → 油圧ショベル\n• ブルドーザ = có lưỡi ủi phía trước\n• ローラー = lu, nén mặt đường\n• タワークレーン = cần cẩu tháp'
+  },
+  {
+    id: 21,
+    text: '労働安全衛生法に基づく資格の種類として、正しい組み合わせはどれですか。',
+    ruby: 'ろうどうあんぜんえいせいほうにもとづくしかくのしゅるいとして、ただしいくみあわせはどれですか',
+    vi: 'Theo Luật An toàn vệ sinh lao động, tổ hợp tên các loại chứng chỉ nào là ĐÚNG?',
+    options: [
+      '免許（めんきょ）・資格証（しかくしょう）・特別教育（とくべつきょういく）',
+      '免許（めんきょ）・技能講習（ぎのうこうしゅう）・特別教育（とくべつきょういく）',
+      '免許（めんきょ）・技能講習（ぎのうこうしゅう）・安全講習（あんぜんこうしゅう）'
+    ],
+    answer: 1,
+    explanation: '労働安全衛生法で定められた資格は3種類です。\n① 免許（めんきょ）：国家資格で最も難しいレベル\n② 技能講習（ぎのうこうしゅう）：登録機関が実施する中級レベル\n③ 特別教育（とくべつきょういく）：事業者が実施する基礎レベル\n→「資格証」「安全講習」という区分は存在しません。\n🔑 Thứ tự: 免許 ＞ 技能講習 ＞ 特別教育'
+  },
+  {
+    id: 22,
+    text: 'つり上げ荷重が5t以上のクレーン・デリックを運転するために必要な資格はどれですか。',
+    ruby: 'つりあげかじゅうが5tいじょうのくれーん・でりっくをうんてんするためにひつようなしかくはどれですか',
+    vi: 'Để vận hành cần cẩu có sức nâng từ 5t trở lên cần chứng chỉ gì?',
+    options: [
+      '技能講習修了（ぎのうこうしゅうしゅうりょう）',
+      '特別教育修了（とくべつきょういくしゅうりょう）',
+      '免許（めんきょ）— クレーン・デリック運転士（うんてんし）'
+    ],
+    answer: 2,
+    explanation: 'つり上げ荷重5t以上のクレーン・デリックは最も危険度が高いため、国家免許「クレーン・デリック運転士」が必要です。\n→ Sức nâng 5t以上 → bắt buộc 免許（国家資格）.\n📌 Bảng quan trọng:\n• 5t以上 → 免許\n• 1t〜5t未満 → 技能講習\n• 1t未満 → 特別教育\n🔑 "5t" là ranh giới giữa 免許 và 技能講習!'
+  },
+  {
+    id: 23,
+    text: '移動式クレーンのつり上げ荷重が1t以上5t未満の場合、必要な資格はどれですか。',
+    ruby: 'いどうしきくれーんのつりあげかじゅうが1tいじょう5tみまんのばあい、ひつようなしかくはどれですか',
+    vi: 'Cần cẩu di động có sức nâng từ 1t đến dưới 5t cần chứng chỉ gì?',
+    options: [
+      '免許（めんきょ）',
+      '技能講習修了（ぎのうこうしゅうしゅうりょう）',
+      '特別教育修了（とくべつきょういくしゅうりょう）'
+    ],
+    answer: 1,
+    explanation: '移動式クレーンは3段階あります。\n• 5t以上 → 免許\n• 1t以上5t未満 → 技能講習\n• 1t未満 → 特別教育\n→ Cần cẩu di động chia 3 mức theo trọng tải.\n🔑 Nhớ 2 mốc: 1t và 5t. Câu này hay ra thi ở dạng hỏi từng khoảng!'
+  },
+  {
+    id: 24,
+    text: '高所作業車の作業床の高さが10m以上の場合に必要な資格はどれですか。',
+    ruby: 'こうしょさぎょうしゃのさぎょうゆかのたかさが10mいじょうのばあいにひつようなしかくはどれですか',
+    vi: 'Xe nâng người làm việc trên cao có độ cao sàn làm việc từ 10m trở lên cần chứng chỉ gì?',
+    options: [
+      '技能講習修了（ぎのうこうしゅうしゅうりょう）',
+      '特別教育修了（とくべつきょういくしゅうりょう）'
+    ],
+    answer: 0,
+    explanation: '高所作業車は作業床の高さ10m以上→技能講習、10m未満→特別教育が必要です。\n→ Xe nâng cao:\n• 10m以上 → 技能講習\n• 10m未満 → 特別教育\n🔑 Mốc 10m — con số tính bằng mét (m), không phải tấn (t)!'
+  },
+  {
+    id: 25,
+    text: '労働安全衛生法に基づく資格の種類として正しいものはどれですか。',
+    ruby: 'ろうどうあんぜんえいせいほうにもとづくしかくのしゅるいとしてただしいものはどれですか',
+    vi: 'Theo Luật An toàn vệ sinh lao động, tổ hợp loại chứng chỉ nào là ĐÚNG?',
+    options: [
+      '国家資格・技能講習・特別教育（とくべつきょういく）',
+      '国家資格・民間資格・特別教育',
+      '技能講習・特別教育・海外資格',
+      '国家資格・技能講習・民間資格'
+    ],
+    answer: 0,
+    explanation: '労働安全衛生法に基づく資格は「①国家免許（国家資格）②技能講習 ③特別教育」の3種類です。\n→ 3 loại chứng chỉ theo luật:\n① 国家資格（免許）— cấp quốc gia\n② 技能講習 — khóa đào tạo kỹ năng\n③ 特別教育 — đào tạo đặc biệt\n🔑 民間資格 (chứng chỉ tư nhân) và 海外資格 (nước ngoài) không thuộc danh sách này!'
+  },
+  {
+    id: 26,
+    text: 'つり上げ荷重が5t以上の移動式クレーンを運転するために必要な資格はどれですか。',
+    ruby: 'つりあげかじゅうが5tいじょうのいどうしきくれーんをうんてんするためにひつようなしかくはどれですか',
+    vi: 'Để vận hành cần cẩu di động có sức nâng từ 5t trở lên cần chứng chỉ gì?',
+    options: [
+      '特別教育（とくべつきょういく）修了',
+      '技能講習（ぎのうこうしゅう）修了',
+      '免許（めんきょ）（移動式クレーン運転士）',
+      '資格不要（しかくふよう）'
+    ],
+    answer: 2,
+    explanation: '5t以上の移動式クレーンの運転には「移動式クレーン運転士免許（めんきょ）」が必要です。5t以上のクレーン類は基本的に「免許」が必要です。\n→ Cần cẩu di động 5t以上 → 移動式クレーン運転士免許（国家資格）.\n🔑 "5t以上" = luôn là 免許, không có ngoại lệ!'
+  },
+  {
+    id: 27,
+    text: '推進トンネル工事で、管を地中に押し込む機械はどれですか。',
+    ruby: 'すいしんトンネルこうじで、かんをちちゅうにおしこむきかいはどれですか',
+    vi: 'Trong thi công đường hầm đẩy ống (推進トンネル工事), máy nào dùng để đẩy ống vào lòng đất?',
+    options: [
+      'ジャッキ',
+      'バックホウ',
+      'タワークレーン',
+      'ローラー'
+    ],
+    answer: 0,
+    explanation: '推進トンネル工事では、発進立坑に設置した「ジャッキ」の推進力で管を地中に圧入（あつにゅう）します。\n→ Thi công đường hầm đẩy ống: dùng kích thủy lực (ジャッキ) đặt trong giếng xuất phát để đẩy ống vào đất.\n🔑 推進工事 → ジャッキ (jack thủy lực). Không phải cần cẩu hay máy đào!'
+  },
+  {
+    id: 28,
+    text: 'さく井工事のうち、最も高い技術が求められるのはどれですか。',
+    ruby: 'さくせいこうじのうち、もっともたかいぎじゅつがもとめられるのはどれですか',
+    vi: 'Trong các công trình khoan giếng, loại nào đòi hỏi kỹ thuật cao nhất?',
+    options: [
+      '水源井工事（すいげんせいこうじ）',
+      '観測井工事（かんそくせいこうじ）',
+      '温泉井工事（おんせんせいこうじ）',
+      '地熱井工事（ちねつせいこうじ）'
+    ],
+    answer: 3,
+    explanation: '地熱井工事は深さ約2000mで、熱水・蒸気・有害物質が出る可能性があるため、他のさく井工事より高い技術が求められます。\n→ Giếng địa nhiệt sâu khoảng 2000m, có thể xuất hiện nước nóng, hơi và chất độc → cần kỹ thuật cao nhất.\n🔑 Số cần nhớ: 地熱井 = 約2000m deep!'
+  },
+  {
+    id: 29,
+    text: '写真の装置は、次のうちどれか。',
+    ruby: 'しゃしんのそうちは、つぎのうちどれか',
+    vi: 'Thiết bị trong hình là gì?',
+    image: 'https://i.imgur.com/GTlbFBg.png',
+    options: [
+      '防水装置（ぼうすいそうち）',
+      '免振装置（めんしんそうち）',
+      '空調装置（くうちょうそうち）'
+    ],
+    answer: 1,
+    explanation: '写真は建物の基礎部分に設置される「免振装置（めんしんそうち）」であり、地震の揺れを吸収・軽減するための装置です。\n→ Thiết bị cách chấn (免振装置) đặt ở móng công trình, hấp thụ và giảm thiểu rung động khi động đất.\n🔑 免振（めんしん）= miễn/tránh rung động = cách chấn!'
+  },
+  {
+    id: 30,
+    text: '鉄筋の周りにコンクリートを流しこむための枠を作る工事は次のうちどれか。',
+    ruby: 'てっきんのまわりにコンクリートをながしこむためのわくをつくるこうじはつぎのうちどれか',
+    vi: 'Công việc làm khuôn để đổ bê tông bao quanh cốt thép là gì?',
+    options: [
+      '鉄筋工事（てっきんこうじ）',
+      '鉄筋継手工事（てっきんつぎてこうじ）',
+      '型枠工事（かたわくこうじ）',
+      '窓枠工事（まどわくこうじ）'
+    ],
+    answer: 2,
+    explanation: '型枠工事（かたわくこうじ）は、コンクリートを流し込むための型（わく）を作る工事です。コンクリートが固まった後に型枠を取り外します（脱型：だっけい）。\n→ 型枠工事 = làm khuôn (ván khuôn) để đổ bê tông vào.\n📌 Phân biệt:\n• 鉄筋工事 = gia công, lắp đặt cốt thép\n• 型枠工事 = làm ván khuôn\n• 窓枠工事 = làm khung cửa sổ (khác hoàn toàn!)'
+  }
+];
+
+let userAnswers = new Array(QUESTIONS.length).fill(null);
+let graded = false;
+let timerInterval;
+let seconds = 45 * 60;
+
+function buildExam() {
+  const main = document.getElementById('exam-main');
+  // Remove old cards
+  document.querySelectorAll('.question-card').forEach(el => el.remove());
+  const submitArea = main.querySelector('.submit-area');
+
+  QUESTIONS.forEach((q, idx) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `card-${idx}`;
+
+    let imageHtml = '';
+    if (q.image) {
+      imageHtml = `<img src="${q.image}" class="question-image" alt="問題の写真" onerror="this.style.display='none'">`;
+    }
+
+    const letters = ['１','２','３','４'];
+    const optionsHtml = q.options.map((opt, oi) => `
+      <button class="option-btn" id="opt-${idx}-${oi}" onclick="selectOption(${idx},${oi})" data-qi="${idx}" data-oi="${oi}">
+        <span class="option-letter">${letters[oi]}</span>
+        <span>${opt}</span>
+      </button>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="question-header">
+        <span class="q-number">第${q.id}問</span>
+        <span style="font-size:0.83rem;opacity:0.85">${q.id}/30</span>
+        <span class="q-status-icon" id="status-${idx}">⬜</span>
+      </div>
+      <div class="question-body">
+        ${imageHtml}
+        <div class="question-text">${q.text.replace(/\n/g,'<br>')}</div>
+        <div class="question-sub">（${q.ruby}）</div>
+        <div class="question-sub" style="color:#2d6a9f;font-weight:500">🇻🇳 ${q.vi}</div>
+        <div class="options" id="opts-${idx}">${optionsHtml}</div>
+        <div class="explanation" id="exp-${idx}"></div>
+      </div>
+    `;
+    main.insertBefore(card, submitArea);
+  });
+  updateStats();
+}
+
+function selectOption(qi, oi) {
+  if (graded) return;
+  userAnswers[qi] = oi;
+  // Update button styles
+  const opts = document.querySelectorAll(`[data-qi="${qi}"]`);
+  opts.forEach(btn => {
+    btn.classList.remove('selected');
+  });
+  document.getElementById(`opt-${qi}-${oi}`).classList.add('selected');
+  document.getElementById(`card-${qi}`).classList.add('answered');
+  document.getElementById(`status-${qi}`).textContent = '✏️';
+  updateStats();
+}
+
+function updateStats() {
+  const answered = userAnswers.filter(a => a !== null).length;
+  document.getElementById('answered-count').textContent = answered;
+  document.getElementById('progress-bar').style.width = `${(answered/30)*100}%`;
+}
+
+function gradeExam() {
+  graded = true;
+  clearInterval(timerInterval);
+  let correct = 0, wrong = 0, skip = 0;
+
+  QUESTIONS.forEach((q, idx) => {
+    const userAns = userAnswers[idx];
+    const isCorrect = userAns === q.answer;
+    const card = document.getElementById(`card-${idx}`);
+    const opts = document.querySelectorAll(`[data-qi="${idx}"]`);
+
+    opts.forEach(btn => {
+      btn.disabled = true;
+      const oi = parseInt(btn.dataset.oi);
+      if (oi === q.answer) {
+        btn.classList.add('correct-ans');
+        btn.classList.remove('selected','wrong-ans');
+      } else if (oi === userAns && !isCorrect) {
+        btn.classList.add('wrong-ans');
+        btn.classList.remove('selected');
+      }
+    });
+
+    const expEl = document.getElementById(`exp-${idx}`);
+    if (userAns === null) {
+      skip++;
+      card.classList.remove('answered');
+      document.getElementById(`status-${idx}`).textContent = '⬜';
+      expEl.innerHTML = `<div class="explanation-label">⬜ 未回答（みかいとう）— Chưa trả lời</div><div style="white-space:pre-line">${q.explanation}</div>`;
+    } else if (isCorrect) {
+      correct++;
+      card.classList.remove('answered'); card.classList.add('correct');
+      document.getElementById(`status-${idx}`).textContent = '✅';
+      expEl.innerHTML = `<div class="explanation-label">✅ <span class="explanation-correct">正解（せいかい）— Đúng rồi!</span></div><div style="white-space:pre-line">${q.explanation}</div>`;
+    } else {
+      wrong++;
+      card.classList.remove('answered'); card.classList.add('wrong');
+      document.getElementById(`status-${idx}`).textContent = '❌';
+      expEl.innerHTML = `<div class="explanation-label">❌ <span class="explanation-wrong">不正解（ふせいかい）— Sai rồi!</span></div><div style="white-space:pre-line">${q.explanation}</div>`;
+    }
+    expEl.classList.add('show');
+  });
+
+  const pct = Math.round((correct/30)*100);
+  document.getElementById('result-correct').textContent = correct;
+  document.getElementById('result-percent').textContent = pct + '%';
+  document.getElementById('r-correct').textContent = correct;
+  document.getElementById('r-wrong').textContent = wrong;
+  document.getElementById('r-skip').textContent = skip;
+  document.getElementById('r-rate').textContent = pct + '%';
+
+  let emoji, comment;
+  if (pct >= 90) { emoji = '🏆'; comment = '素晴らしい！ Xuất sắc! あなたは本当にすごいです！'; }
+  else if (pct >= 75) { emoji = '🎉'; comment = 'よくできました！ Rất tốt! Tiếp tục cố gắng!'; }
+  else if (pct >= 60) { emoji = '💪'; comment = 'まあまあです。 Tạm được! Cần ôn lại những câu sai.'; }
+  else if (pct >= 40) { emoji = '📚'; comment = 'もっと勉強しましょう。 Cần học thêm! Đọc lại giải thích từng câu.'; }
+  else { emoji = '😢'; comment = 'がんばりましょう！ Cố lên! Ôn lại từ đầu nhé!'; }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-comment').textContent = comment;
+  document.getElementById('live-score').textContent = `${correct}/30`;
+  document.getElementById('submit-btn').disabled = true;
+
+  const resultPanel = document.getElementById('result-panel');
+  resultPanel.classList.add('show');
+  resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetExam() {
+  userAnswers = new Array(QUESTIONS.length).fill(null);
+  graded = false;
+  document.getElementById('submit-btn').disabled = false;
+  document.getElementById('result-panel').classList.remove('show');
+  document.getElementById('live-score').textContent = '—';
+  buildExam();
+  startTimer();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  seconds = 45 * 60;
+  const display = document.getElementById('timer-display');
+  display.className = '';
+  timerInterval = setInterval(() => {
+    seconds--;
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    display.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (seconds <= 300) display.className = 'warning';
+    if (seconds <= 60) display.className = 'danger';
+    if (seconds <= 0) {
+      clearInterval(timerInterval);
+      display.textContent = '00:00';
+      if (!graded) gradeExam();
+    }
+  }, 1000);
+}
+
+buildExam();
+startTimer();
+</script>
+</body>
+</html>
